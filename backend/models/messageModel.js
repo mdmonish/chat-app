@@ -102,7 +102,6 @@ const messageModel = mongoose.Schema(
     cipher: { type: cipherSchema, default: undefined },
     call: { type: callSchema, default: undefined },
     gif: { type: gifSchema, default: undefined },
-    translations: { type: Map, of: String, default: undefined }, // cached translations by language code
 
     // Editing / deleting
     editedAt: { type: Date, default: null },

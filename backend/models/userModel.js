@@ -18,7 +18,6 @@ const userModel = mongoose.Schema(
     pic: { type: String, default: "" },
     status: { type: statusSchema, default: undefined }, // mood / focus status
     lastSeen: { type: Date, default: null },
-    language: { type: String, default: "en" }, // preferred language for translations
     about: { type: String, default: "", trim: true, maxlength: 140 }, // short bio shown on the profile
     // chat background: { kind: "default" | "color" | "gradient" | "image", value, dim (0-0.7) }
     wallpaper: {
