@@ -1,0 +1,15 @@
+# Netlify builds only the React front end in /frontend.
+# The Express + Socket.io backend runs on Render (see DEPLOYMENT.md).
+[build]
+  base = "frontend"
+  command = "npm run build"
+  publish = "build"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Single-page app: send every route (e.g. /chats) to index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
