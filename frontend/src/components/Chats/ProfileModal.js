@@ -1,66 +1,58 @@
-import { ViewIcon } from "@chakra-ui/icons";
+import React from "react";
+import { activeStatus, formatStatus } from "../../utils/chatLogics";
 import {
+  Avatar,
+  Box,
+  Button,
   Modal,
-  ModalOverlay,
-  ModalContent,
-  ModalHeader,
-  ModalFooter,
   ModalBody,
   ModalCloseButton,
-  Button,
-  useDisclosure,
-  IconButton,
+  ModalContent,
+  ModalFooter,
+  ModalOverlay,
   Text,
-  Image,
+  useDisclosure,
 } from "@chakra-ui/react";
 
-const ProfileModal = ({ user, children }) => {
-  const { isOpen, onOpen, onClose } = useDisclosure();
+// Works controlled (isOpen/onClose) or with a clickable child as trigger
+const ProfileModal = ({ user, children, isOpen: openProp, onClose: closeProp, extra }) => {
+  const inner = useDisclosure();
+  const controlled = openProp !== undefined;
+  const isOpen = controlled ? openProp : inner.isOpen;
+  const onClose = controlled ? closeProp : inner.onClose;
 
+  if (!user) return null;
   return (
     <>
-      {children ? (
-        <span onClick={onOpen}>{children}</span>
-      ) : (
-        <IconButton
-          display={{ base: "flex" }}
-          icon={<ViewIcon />}
-          onClick={onOpen}
-        />
+      {!controlled && children && (
+        <Box as="span" display="inline-flex" cursor="pointer" onClick={inner.onOpen}>
+          {children}
+        </Box>
       )}
-      <Modal size="lg" onClose={onClose} isOpen={isOpen} isCentered>
+      <Modal isOpen={isOpen} onClose={onClose} isCentered size="md">
         <ModalOverlay />
-        <ModalContent h="410px">
-          <ModalHeader
-            fontSize="40px"
-            fontFamily="Chakra petch"
-            display="flex"
-            justifyContent="center"
-          >
-            {user.name}
-          </ModalHeader>
+        <ModalContent mx={4}>
           <ModalCloseButton />
-          <ModalBody
-            display="flex"
-            flexDir="column"
-            alignItems="center"
-            justifyContent="space-between"
-          >
-            <Image
-              borderRadius="full"
-              boxSize="150px"
-              src={user.pic}
-              alt={user.name}
-            />
-            <Text
-              fontSize={{ base: "28px", md: "30px" }}
-              fontFamily="Chakra petch"
-            >
-              Email: {user.email}
+          <ModalBody pt={10} pb={4} textAlign="center">
+            <Avatar size="2xl" name={user.name} src={user.pic || undefined} mb={4} />
+            <Text fontSize="2xl">{user.name}</Text>
+            <Text color="text.secondary" mt={1} wordBreak="break-all">
+              {user.email}
             </Text>
+            {user.about && (
+              <Text mt={3} fontSize="sm" color="text.primary" px={4} whiteSpace="pre-wrap" wordBreak="break-word">
+                {user.about}
+              </Text>
+            )}
+            {extra}
+            {activeStatus(user) && (
+              <Text mt={3} display="inline-block" px={3} py={1} borderRadius="full" bg="surface.secondary" fontSize="sm">
+                {formatStatus(activeStatus(user))}
+              </Text>
+            )}
           </ModalBody>
-          <ModalFooter>
-            <Button fontFamily="Chakra petch" onClick={onClose}>
+          <ModalFooter justifyContent="center">
+            <Button variant="ghost" onClick={onClose}>
               Close
             </Button>
           </ModalFooter>

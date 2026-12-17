@@ -1,31 +1,15 @@
-import { Box, SkeletonCircle, SkeletonText } from "@chakra-ui/react";
 import React from "react";
+import { Box, Flex, SkeletonCircle, SkeletonText } from "@chakra-ui/react";
 
-const ChatLoading = () => {
-  return (
-    <>
-      <Box padding="6" boxShadow="xl" bg="white" my={2}>
-        <SkeletonCircle size="10" />
-        <SkeletonText mt="4" noOfLines={1} skeletonHeight="2" />
-      </Box>
-      <Box padding="6" boxShadow="lg" bg="white" my={2}>
-        <SkeletonCircle size="10" />
-        <SkeletonText mt="4" noOfLines={1} skeletonHeight="2" />
-      </Box>
-      <Box padding="6" boxShadow="lg" bg="white" my={2}>
-        <SkeletonCircle size="10" />
-        <SkeletonText mt="4" noOfLines={1} skeletonHeight="2" />
-      </Box>
-      <Box padding="6" boxShadow="lg" bg="white" my={2}>
-        <SkeletonCircle size="10" />
-        <SkeletonText mt="4" noOfLines={1} skeletonHeight="2" />
-      </Box>
-      <Box padding="6" boxShadow="lg" bg="white" my={2}>
-        <SkeletonCircle size="10" />
-        <SkeletonText mt="4" noOfLines={1} skeletonHeight="2" />
-      </Box>
-    </>
-  );
-};
+const ChatLoading = ({ rows = 7 }) => (
+  <Box>
+    {Array.from({ length: rows }).map((_, i) => (
+      <Flex key={i} align="center" gap={3} px={4} py={3}>
+        <SkeletonCircle size="12" />
+        <SkeletonText flex="1" noOfLines={2} spacing={3} skeletonHeight="2" />
+      </Flex>
+    ))}
+  </Box>
+);
 
 export default ChatLoading;

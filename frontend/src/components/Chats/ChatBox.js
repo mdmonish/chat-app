@@ -1,21 +1,21 @@
 import React from "react";
+import { Flex } from "@chakra-ui/react";
 import { ChatState } from "../../Context/ChatProvider";
-import { Box } from "@chakra-ui/react";
 import SingleChat from "./SingleChat";
-const ChatBox = ({ fetchAgain, setFetchAgain }) => {
+
+const ChatBox = () => {
   const { selectedChat } = ChatState();
   return (
-    <Box
+    <Flex
+      direction="column"
+      flex="1"
+      minW={0}
+      h="100%"
       display={{ base: selectedChat ? "flex" : "none", md: "flex" }}
-      alignItems="center"
-      flexDir="column"
-      p={3}
-      bg="white"
-      w={{ base: "100%", md: "70%" }}
-      borderWidth="10px"
+      bg="chat.bg"
     >
-      <SingleChat fetchAgain={fetchAgain} setFetchAgain={setFetchAgain} />
-    </Box>
+      <SingleChat />
+    </Flex>
   );
 };
 
