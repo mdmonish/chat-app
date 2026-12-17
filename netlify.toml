@@ -4,6 +4,8 @@
   base = "frontend"
   command = "npm run build"
   publish = "build"
+  # always build (otherwise Netlify skips builds when only files outside frontend/ change)
+  ignore = "exit 1"
 
 [build.environment]
   NODE_VERSION = "20"
