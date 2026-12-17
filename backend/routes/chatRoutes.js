@@ -12,9 +12,8 @@ const {
   clearChat,
   deleteChat,
 } = require("../controllers/chatController");
-const { aiLimiter } = require("../middleware/rateLimits");
 const { getBoard, updateNotes, addItem, updateItem, deleteItem } = require("../controllers/boardController");
-const { getLastRead, markRead, catchUp } = require("../controllers/catchupController");
+const { getLastRead, markRead } = require("../controllers/catchupController");
 
 const router = express.Router();
 
@@ -36,7 +35,6 @@ router.route("/:chatId/board/checklist/:itemId").put(protect, updateItem).delete
 router.route("/:chatId/clear").post(protect, clearChat); // clear chat history (for me)
 router.route("/:chatId").delete(protect, deleteChat); // delete chat (for me); groups: leave too
 router.route("/:chatId/read").get(protect, getLastRead).post(protect, markRead);
-router.route("/:chatId/catchup").post(protect, aiLimiter, catchUp);
 router.route("/:chatId/secret/accept").post(protect, acceptSecretChat);
 
 module.exports = router;

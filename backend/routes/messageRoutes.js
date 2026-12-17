@@ -1,6 +1,5 @@
 const express = require("express");
 const { protect } = require("../middleware/authMiddleware");
-const { aiLimiter } = require("../middleware/rateLimits");
 const {
   sendMessage,
   allMessages,
@@ -10,7 +9,6 @@ const {
   reactToMessage,
   votePoll,
   markSeen,
-  translateMessage,
   searchChat,
   searchAll,
 } = require("../controllers/messageController");
@@ -26,6 +24,5 @@ router.route("/:messageId").put(protect, editMessage).delete(protect, deleteMess
 router.route("/:messageId/thread").get(protect, getThread);
 router.route("/:messageId/react").put(protect, reactToMessage);
 router.route("/:messageId/vote").put(protect, votePoll);
-router.route("/:messageId/translate").post(protect, aiLimiter, translateMessage);
 
 module.exports = router;
