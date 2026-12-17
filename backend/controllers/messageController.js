@@ -5,7 +5,6 @@ const Chat = require("../models/chatModel");
 const User = require("../models/userModel");
 const { emitToUsers } = require("../socket");
 const push = require("../services/push");
-const ai = require("../services/ai");
 const fileStore = require("../services/fileStore");
 const visibility = require("../services/chatVisibility");
 
@@ -270,7 +269,6 @@ const editMessage = asyncHandler(async (req, res) => {
 
   message.content = content.slice(0, 5000);
   message.editedAt = new Date();
-  message.translations = undefined; // old translations no longer match
   await message.save();
 
   const updated = await populateMessage(Message.findById(message._id));
@@ -286,7 +284,7 @@ const deleteMessage = asyncHandler(async (req, res) => {
   message.deleted = true;
   message.content = "🚫 This message was deleted";
   message.type = "text";
-  ["poll", "audio", "transcript", "attachment", "cipher", "translations", "disappear"].forEach(f => {
+  ["poll", "audio", "transcript", "attachment", "cipher", "disappear"].forEach(f => {
     message[f] = undefined;
   });
   message.reactions = [];
@@ -369,44 +367,6 @@ const markSeen = asyncHandler(async (req, res) => {
   res.json({ updated: updatedMessages });
 });
 
-// POST /api/message/:messageId/translate   body: { lang? }  -> { lang, text }
-const translateMessage = asyncHandler(async (req, res) => {
-  if (!ai.isEnabled()) throw httpError(res, 503, "Translation isn't set up on this server (ANTHROPIC_API_KEY missing)");
-  const { message, chat } = await loadMessageForMember(req.params.messageId, req.user, res);
-  if (chat.isSecret || message.type === "secret") throw httpError(res, 400, "Secret chat messages can't be translated by the server");
-  if (message.deleted) throw httpError(res, 400, "This message was deleted");
-
-  let lang = String(req.body.lang || "").toLowerCase();
-  if (!ai.LANGUAGE_NAMES[lang]) {
-    const me = await User.findById(req.user._id).select("language");
-    lang = (me && me.language) || "en";
-  }
-  if (!ai.LANGUAGE_NAMES[lang]) lang = "en";
-
-  const source =
-    message.type === "voice"
-      ? message.transcript
-      : message.type === "image"
-      ? message.attachment && message.attachment.caption
-      : message.type === "poll"
-      ? [message.poll.question, ...message.poll.options.map(o => `• ${o.text}`)].join("\n")
-      : message.content;
-  if (!source || !String(source).trim()) throw httpError(res, 400, "There's no text to translate");
-
-  const cached = message.translations && message.translations.get(lang);
-  if (cached) return res.json({ lang, text: cached });
-
-  let text;
-  try {
-    text = await ai.translate({ text: String(source).slice(0, 4000), lang });
-  } catch (err) {
-    console.error("Translate failed:", err.message);
-    throw httpError(res, 502, "The translation service didn't respond. Please try again.");
-  }
-  await Message.updateOne({ _id: message._id }, { $set: { [`translations.${lang}`]: text } });
-  res.json({ lang, text });
-});
-
 // ---------- Search ----------
 const escapeRegex = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -469,7 +429,6 @@ module.exports = {
   reactToMessage,
   votePoll,
   markSeen,
-  translateMessage,
   createMessage,
   populateMessage,
   ensureMember,

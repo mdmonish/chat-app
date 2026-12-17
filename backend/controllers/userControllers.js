@@ -6,7 +6,6 @@ const generateToken = require("../config/generateToken");
 const { emitToUsers } = require("../socket");
 const presence = require("../services/presence");
 const email = require("../services/email");
-const ai = require("../services/ai");
 const fileStore = require("../services/fileStore");
 
 const WALLPAPER_GRADIENTS = ["dawn", "ocean", "mint", "dusk", "sand", "night"];
@@ -18,7 +17,6 @@ const toAuthJson = user => ({
   email: user.email,
   pic: user.pic,
   status: user.status,
-  language: user.language || "en",
   about: user.about || "",
   wallpaper: user.wallpaper || { kind: "default", value: "", dim: 0 },
   token: generateToken(user._id),
@@ -121,7 +119,6 @@ const publicUser = user => ({
   email: user.email,
   pic: user.pic,
   status: user.status || null,
-  language: user.language || "en",
   about: user.about || "",
 });
 
@@ -131,10 +128,10 @@ const broadcastUser = async user => {
   emitToUsers(people, "user updated", publicUser(user));
 };
 
-// PUT /api/user/profile   body: { name?, pic?, language?, about?, wallpaper? }
+// PUT /api/user/profile   body: { name?, pic?, about?, wallpaper? }
 const updateProfile = asyncHandler(async (req, res) => {
   const user = await User.findById(req.user._id);
-  const { name, pic, language, about, wallpaper } = req.body || {};
+  const { name, pic, about, wallpaper } = req.body || {};
   if (name !== undefined) {
     const n = String(name).trim();
     if (!n || n.length > 60) {
@@ -150,13 +147,6 @@ const updateProfile = asyncHandler(async (req, res) => {
       throw new Error("Profile photo must be an https URL");
     }
     user.pic = p;
-  }
-  if (language !== undefined) {
-    if (!ai.LANGUAGE_NAMES[language]) {
-      res.status(400);
-      throw new Error("Unsupported language");
-    }
-    user.language = language;
   }
   if (about !== undefined) {
     user.about = String(about || "").trim().slice(0, 140);
