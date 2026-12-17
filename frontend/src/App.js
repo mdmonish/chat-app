@@ -1,14 +1,17 @@
 import "./App.css";
+import { Navigate, Route, Routes } from "react-router-dom";
 import HomePage from "./Pages/HomePage";
-import { Route, Routes } from "react-router-dom";
 import ChatPage from "./Pages/ChatPage";
+import ResetPasswordPage from "./Pages/ResetPasswordPage";
 
 function App() {
   return (
     <div className="App">
       <Routes>
-        <Route exact path="/" Component={HomePage} />
-        <Route exact path="/chats" Component={ChatPage} />
+        <Route path="/" element={<HomePage />} />
+        <Route path="/chats" element={<ChatPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>
   );

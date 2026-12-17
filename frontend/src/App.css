@@ -1,22 +1,183 @@
-@import url("https://fonts.googleapis.com/css2?family=Work+Sans:wght@300&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Chakra+Petch&display=swap");
-.App{
-    min-height: 100vh;
-    display: flex;
-    background-image: url("./bg-original.jpg");
-    background-position: center;
-    /* background-size: cover; */
+.App {
+  height: 100vh;
+  height: 100dvh; /* mobile browsers: excludes the URL bar */
+  width: 100%;
 }
 
-::-webkit-scrollbar {
-    width: 0px;
+.app-shell {
+  height: 100vh;
+  height: 100dvh;
+  position: relative;
+}
+
+/* Thin, unobtrusive scrollbars */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(20, 33, 61, 0.2) transparent;
+}
+.chakra-ui-dark .thin-scroll {
+  scrollbar-color: rgba(241, 245, 249, 0.18) transparent;
+}
+.thin-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background: rgba(20, 33, 61, 0.2);
+  border-radius: 3px;
+}
+
+/* Chat background */
+.chat-wallpaper {
+  background-color: var(--chakra-colors-chat-bg);
+  background-image: radial-gradient(rgba(20, 33, 61, 0.07) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.chakra-ui-dark .chat-wallpaper {
+  background-image: radial-gradient(rgba(168, 218, 220, 0.06) 1px, transparent 1px);
+}
+
+/* Message bubbles */
+.bubble {
+  position: relative;
+  padding: 6px 8px 8px 9px;
+  border-radius: 7.5px;
+  box-shadow: 0 1px 0.5px rgba(20, 33, 61, 0.13);
+  font-size: 14.2px;
+  line-height: 19px;
+  color: var(--chakra-colors-text-primary);
+  min-width: 64px;
+}
+.bubble-in {
+  background: var(--chakra-colors-msg-received);
+}
+.bubble-out {
+  background: var(--chakra-colors-msg-sent);
+}
+.bubble-tail.bubble-in {
+  border-top-left-radius: 0;
+}
+.bubble-tail.bubble-out {
+  border-top-right-radius: 0;
+}
+.bubble-tail::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 8px;
+  height: 13px;
+}
+.bubble-tail.bubble-in::before {
+  left: -8px;
+  background: var(--chakra-colors-msg-received);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+.bubble-tail.bubble-out::before {
+  right: -8px;
+  background: var(--chakra-colors-msg-sent);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+.bubble-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.bubble-time {
+  float: right;
+  margin: 8px 0 -6px 12px;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--chakra-colors-text-secondary);
+  white-space: nowrap;
+}
+
+/* Message actions (react / reply) — shown on hover with a mouse */
+.msg-actions {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.msg-row:hover .msg-actions,
+.msg-actions:focus-within {
+  opacity: 1;
+}
+@media (hover: none) {
+  /* touch screens use long-press instead */
+  .msg-actions {
+    display: none !important;
   }
-  
-  ::-webkit-scrollbar-thumb {
-    background: rgba(136, 136, 136, 0.281);
+  .bubble {
+    -webkit-touch-callout: none;
   }
-  
-  /* Handle on hover */
-  ::-webkit-scrollbar-thumb:hover {
-    background: #555;
+}
+
+/* Flash when jumping to a quoted message */
+@keyframes msg-flash {
+  0%, 60% { background-color: rgba(110, 168, 199, 0.28); }
+  100% { background-color: transparent; }
+}
+.msg-highlight {
+  animation: msg-flash 1.6s ease-out;
+  border-radius: 8px;
+}
+
+/* Recording indicator */
+@keyframes rec-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.rec-dot {
+  animation: rec-pulse 1.2s ease-in-out infinite;
+}
+
+/* Disappearing "moment" messages get a subtle dashed edge */
+.bubble-moment {
+  outline: 1px dashed var(--chakra-colors-accent);
+  outline-offset: -1px;
+}
+
+/* Ringing pulse on the call screen */
+@keyframes call-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(168, 218, 220, 0.55); }
+  70% { box-shadow: 0 0 0 22px rgba(168, 218, 220, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(168, 218, 220, 0); }
+}
+.call-pulse {
+  animation: call-pulse 1.6s infinite;
+}
+
+/* Stickers sit on the wallpaper without a bubble */
+.bubble.bubble-sticker {
+  background: transparent !important;
+  box-shadow: none;
+  padding: 0 0 4px 0;
+}
+.bubble.bubble-sticker::before {
+  display: none;
+}
+.bubble.bubble-sticker .bubble-time {
+  background: var(--chakra-colors-surface);
+  padding: 0 6px;
+  border-radius: 8px;
+  margin-top: 2px;
+}
+
+mark.search-hit {
+  background: rgba(110, 168, 199, 0.35);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+/* iPhone/iPad: Safari zooms into any text field smaller than 16px when it's tapped — keep inputs at 16px on touch screens */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  textarea,
+  select {
+    font-size: 16px !important;
   }
+}
+
+/* Landscape phones with a notch: keep content clear of the rounded corners */
+.app-shell {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
